@@ -1,6 +1,6 @@
 import SampleVideo from '@/components/SampleVideo';
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useReducer } from 'react';
 
 function changeURLWithoutRerender(newURL: string) {
   window.history.replaceState({ ...window.history.state, as: newURL, url: newURL }, "", newURL);
@@ -8,14 +8,15 @@ function changeURLWithoutRerender(newURL: string) {
 
 export default function Home() {
   const router = useRouter();
-  const [_, nextTick] = useState(Date.now());
+  const [, rerender] = useReducer((tick: number) => tick + 1, 0);
 
   const handleOpenVideo = useCallback(() => {
     changeURLWithoutRerender('/video');
-    nextTick(Date.now());
+    rerender();
   }, []);
 
   useEffect(() => {
+    // The demo opens the video as soon as the page loads.
     handleOpenVideo();
   }, [handleOpenVideo]);
 
